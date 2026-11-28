@@ -67,16 +67,28 @@ Use `server_only:=true rviz:=true` to run Gazebo physics with RViz as the viewer
 
 The Orbbec simulation uses a single idealized optical centre for RGB and depth. Hardware camera calibration, hardware drive control, and localization belong to the rover's autonomy stack.
 
-## Change the model
+## Edit the rover model
 
-| File | What to change |
+[`rover.urdf.xacro`](urdf/rover.urdf.xacro) is the entry point that the launch file expands into URDF. It includes the modules below and assembles the links into a single robot. Edit the Xacro sources to make changes that carry through to both RViz and Gazebo.
+
+| Xacro file | What it controls |
 |---|---|
-| `urdf/dimensions.xacro` | Chassis dimensions, axle and shaft coordinates, wheel size, mass estimates, and suspension travel |
-| `urdf/chassis.xacro` | Chassis visuals, collisions, and inertia placement |
-| `urdf/suspension.xacro` | Rocker profiles, rear beam, joints, and wheel geometry |
-| `urdf/sensor_mounts.xacro` | Sensor parent link and mount pose in metres and radians |
-| `urdf/sensors.xacro` | Sensor housings, optical frames, and simulated specs |
-| `urdf/gazebo.xacro`, `config/bridge.yaml` | Gazebo model systems and ROS topic mapping |
+| [`rover.urdf.xacro`](urdf/rover.urdf.xacro) | Assembles the chassis, suspension and sensors. It accepts the `gazebo` and `mesh_root` arguments. |
+| [`dimensions.xacro`](urdf/dimensions.xacro) | Stores shared chassis dimensions, axle and pivot coordinates, wheel size, mass estimates and suspension travel limits. |
+| [`geometry.xacro`](urdf/geometry.xacro) | Defines shared materials and helpers for fixed joints, box visuals, collision shapes, inertias and suspension tubes. |
+| [`chassis.xacro`](urdf/chassis.xacro) | Defines `base_link` and the chassis visuals, collision shapes and inertial origin. |
+| [`suspension.xacro`](urdf/suspension.xacro) | Builds the two front rockers, rear bogie and six wheels. It defines the pivot and wheel joint axes, travel and damping. |
+| [`sensor_mounts.xacro`](urdf/sensor_mounts.xacro) | Lists the sensors on this rover and gives each sensor its parent link, translation and orientation. |
+| [`sensors.xacro`](urdf/sensors.xacro) | Defines reusable sensor housings, fixed joints, camera optical frames and Gazebo sensor settings such as update rate and range. |
+| [`gazebo.xacro`](urdf/gazebo.xacro) | Adds the simulated skid-steer drive and joint-state publishers when Gazebo mode is enabled. |
+
+### Common edits
+
+- **Move a sensor.** Find it in [`sensor_mounts.xacro`](urdf/sensor_mounts.xacro) and edit `parent`, `xyz` in metres or `rpy` in radians. The pose is relative to the parent link. Enable **Frames** in RViz and check the new transform.
+- **Change a wheel, chassis dimension or suspension pivot.** Start with [`dimensions.xacro`](urdf/dimensions.xacro). Edit the corresponding chassis or suspension module if the shape, collision or joint axis also changes. Use the RViz joint sliders to check each pivot's travel.
+- **Add a sensor or change a simulated topic.** Add a mount in [`sensor_mounts.xacro`](urdf/sensor_mounts.xacro) and use or extend the matching macro in [`sensors.xacro`](urdf/sensors.xacro). Update [`config/bridge.yaml`](config/bridge.yaml) so the Gazebo topic and its ROS counterpart match the intended names and message types.
+
+Reopen the launch after editing Xacro. If you add a file or mesh, rebuild the package and source the workspace again so the launch can find it in the package share directory.
 
 The model uses +X forward, +Y left and +Z up. `base_link` is at the centre of the chassis footprint, on its bottom plane. Shaft axes, axle spacing, chassis envelope, and tire dimensions came from the supplied assembly transforms and part geometry. The saved rear-bogie pose was levelled around its longitudinal shaft. The assembled parts are represented by simplified visuals and primitive collision shapes. CAD gives the locations of the pivots, while the masses, damping, and stops are simulation estimates. Measure the physical sensor mounts and joint travel before using the transforms for hardware calibration.
 

@@ -27,6 +27,8 @@ Recall, these should all be C++ packages.
           ├── autonav_description # urdf files and related TF
 ```
 
+See the [rover description guide](autonav_description/README.md#edit-the-rover-model) for which Xacro file to edit.
+
 # Installation 
 
 ## Download and link repo
